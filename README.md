@@ -83,7 +83,8 @@ helps them find each other. The host must keep the page open while playing.
 
 ## Card art
 
-The full-size originals are the PNG files in `art/`. The game loads smaller copies from
+The full-size originals are PNG files kept in `art/` on the computer they were made on; they
+are left out of GitHub because the game doesn't need them. The game loads smaller copies from
 `art/cards/` (one `.webp` per card, 640 × 932 pixels) so it stays quick on phones. They're
 listed in `CARD_ART` at the top of `game.js`. If a card is left off that list, it uses its
 emoji design instead. Face-down cards use `art/cards/back.webp`.
