@@ -367,8 +367,20 @@
     if (!ev || ev.seq === ui.noticeSeq) return;
     ui.noticeSeq = ev.seq;
     ui.notices = [];
-    if (game.phase !== 'turn' && game.phase !== 'artificer') return;
     const isPerson = (i) => humans().includes(i);
+    const roundGoingOn = game.phase === 'turn' || game.phase === 'artificer';
+    if (game.players[ev.actor].isBot) {
+      // Everyone reads what the computer did. On a shared device its secrets
+      // wait for a pass to the right person; alone, they're in the same pop-up.
+      const shared = multiHuman();
+      ui.notices.push({ kind: 'bot', ev, player: shared || !humans().length ? null : humans()[0] });
+      if (shared && roundGoingOn && isPerson(ev.target)) {
+        if (ev.compare) ui.notices.push({ player: ev.target, ev, kind: 'compare' });
+        else if (ev.private[ev.target]) ui.notices.push({ player: ev.target, ev, kind: 'secret' });
+      }
+      return;
+    }
+    if (!roundGoingOn) return;
     if (ev.compare) {
       [ev.actor, ev.target].filter(isPerson).forEach((player) => ui.notices.push({ player, ev, kind: 'compare' }));
     } else if (ev.guess && multiHuman() && isPerson(ev.actor)) {
@@ -381,6 +393,15 @@
   function renderNotice() {
     const n = ui.notices[0];
     const shared = multiHuman();
+    if (n.kind === 'bot') {
+      renderTable(shared);
+      numberKeys = null;
+      return showBotNotice(n.ev, n.player, () => {
+        ui.notices.shift();
+        if (shared) ui.viewer = null;
+        update();
+      });
+    }
     const show = () => {
       renderTable(shared);
       numberKeys = null; // nothing behind the message should react to the keyboard
@@ -414,6 +435,30 @@
       ? `🪓 ${nameOf(n.ev.actor)} played a Barbarian to compare cards with you.`
       : '';
     needViewer(n.player, show, note);
+  }
+
+  // What a computer player just did. Stays up until the player has read it.
+  // `viewer` is who is reading (null when several people share the device), and
+  // only that player's own secrets are shown.
+  function showBotNotice(ev, viewer, done) {
+    const out = ev.out || [];
+    const youOut = viewer !== null && out.includes(viewer);
+    const othersOut = out.filter((i) => i !== viewer);
+    const compared = viewer !== null && ev.compare && ev.compare[viewer];
+    const secret = viewer !== null && ev.private[viewer];
+    showOverlay(`
+      <div class="bot-notice">
+        <h2>🤖 ${nameOf(ev.actor)} played ${label(ev.card)}</h2>
+        ${youOut ? '<div class="out-banner">❌ You are out of this round!</div>' : ''}
+        ${othersOut.map((i) => `<div class="out-banner other">❌ ${nameOf(i)} is out of this round!</div>`).join('')}
+        ${compared ? '' : `<div class="showdown">${cardHtml(ev.card)}</div>`}
+        <p class="secret-text">${esc(ev.text)}</p>
+        ${compared ? compareHtml(ev, viewer) : secret ? `<p class="event-secret">🤫 Only you: ${esc(secret)}</p>` : ''}
+        <button class="primary big" id="got-it">Got it</button>
+      </div>`);
+    const button = document.getElementById('got-it');
+    button.addEventListener('click', done);
+    button.focus();
   }
 
   // The Barbarian's secret comparison: both cards, for the two players involved.
@@ -769,17 +814,33 @@
     hideOverlay();
     if (!game) return renderLobby();
     ui.viewer = me;
-    if (game.phase === 'roundEnd') return renderRoundEnd();
-    if (game.phase === 'gameOver') return renderGameOver();
-    renderTable();
-    if (!isDisplay()) showCompareOnline();
+    if (game.phase === 'roundEnd') renderRoundEnd();
+    else if (game.phase === 'gameOver') renderGameOver();
+    else {
+      renderTable();
+      if (!isDisplay()) showCompareOnline();
+    }
+    if (!isDisplay()) showBotOnline();
+  }
+
+  // Online, each device steps through the computer's plays at its own pace,
+  // oldest first. The game doesn't wait, so nobody holds up the other players.
+  function showBotOnline() {
+    if (ui.botSeen === undefined || ui.botSeen > game.seq) ui.botSeen = game.seq; // just arrived, or a new game
+    const ev = game.log.find((e) => e.seq > ui.botSeen && game.players[e.actor].isBot);
+    if (!ev) return;
+    numberKeys = null;
+    showBotNotice(ev, me, () => {
+      ui.botSeen = ev.seq;
+      renderOnline();
+    });
   }
 
   // Online, a Barbarian comparison stays up until you've read it, even if the
   // game moves on behind it. Each device tracks what it has already seen.
   function showCompareOnline() {
     if (ui.compareSeen > game.seq) ui.compareSeen = 0; // a new game started
-    const ev = game.log.slice().reverse().find((e) => e.compare && e.compare[me] && e.seq > (ui.compareSeen || 0));
+    const ev = game.log.slice().reverse().find((e) => e.compare && e.compare[me] && e.seq > (ui.compareSeen || 0) && !game.players[e.actor].isBot);
     if (!ev) return;
     showOverlay(`<div class="pass">${compareHtml(ev, me)}<button class="primary big" id="got-it">Got it</button></div>`);
     document.getElementById('got-it').addEventListener('click', () => {

@@ -193,6 +193,7 @@
     };
     const noTarget = () => { ev.text += ', but everyone else is protected by a Rogue, so nothing happens.'; };
     const held = target !== null ? state.hands[target][0] : null;
+    const inBefore = alivePlayers(state);
 
     switch (card.type) {
       case 'changeling':
@@ -306,6 +307,7 @@
       }
     }
 
+    ev.out = inBefore.filter((i) => state.out[i]); // who this play knocked out
     state.lastEvent = ev;
     state.log.push(ev);
     if (state.phase === 'turn') endTurn(state);

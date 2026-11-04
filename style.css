@@ -278,6 +278,11 @@ body.display-mode .seatno { width: 30px; height: 30px; font-size: 1.1rem; backgr
 .pass-name { font-size: 2.4rem; font-weight: bold; color: var(--gold); margin: 6px 0 12px; }
 .secret-text { font-size: 1.3rem; }
 #overlay:has(.pass) { background: #070a0b; }
+.bot-notice .showdown { margin: 8px 0; }
+.bot-notice .secret-text { margin: 10px 0; }
+.bot-notice .pass-icon { font-size: 1.6rem; }
+.out-banner { margin: 8px auto; padding: 8px 12px; border-radius: 10px; font-size: 1.3rem; font-weight: bold; background: #7a1f1f; color: #fff; }
+.out-banner.other { font-size: 1.05rem; background: #4a2626; }
 
 .showdown { --art-w: 160px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 12px 0; }
 .played { text-align: center; }

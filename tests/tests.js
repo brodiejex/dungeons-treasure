@@ -68,6 +68,21 @@
     eq(g.turn, 2);
   });
 
+  test('A play records who it knocked out', () => {
+    const scout = c('goblin');
+    const hit = rig([[scout, c('rogue')], [c('wizard')], [c('cleric')]]);
+    play(hit, scout, 1, 'wizard');
+    eq(hit.lastEvent.out, [1]);
+    const scout2 = c('goblin');
+    const miss = rig([[scout2, c('rogue')], [c('wizard')], [c('cleric')]]);
+    play(miss, scout2, 1, 'paladin');
+    eq(miss.lastEvent.out, []);
+    const dragon = c('dragon');
+    const self = rig([[dragon, c('rogue')], [c('wizard')], [c('cleric')]]);
+    play(self, dragon);
+    eq(self.lastEvent.out, [0]);
+  });
+
   test('Goblin Scout: wrong guess does nothing', () => {
     const goblin = c('goblin');
     const g = rig([[goblin, c('rogue')], [c('cleric')], [c('wizard')]]);
