@@ -1104,7 +1104,7 @@
         ${handHtml}
         ${display && viewer !== null ? displayCompareHtml(viewer) : ''}
         ${log.length > 1 ? `
-          <details class="log">
+          <details class="log" ${storageGet('treasure.logOpen') ? 'open' : ''}>
             <summary>📖 What happened this round (${log.length})</summary>
             <ol reversed>${log.map((ev) => `<li>${eventHtml(ev, viewer)}</li>`).join('')}</ol>
           </details>` : ''}
@@ -1113,6 +1113,9 @@
 
     app.querySelector('[data-rules]').addEventListener('click', showRules);
     app.querySelector('.guide').addEventListener('toggle', (e) => storageSet('treasure.guideClosed', e.target.open ? '' : '1'));
+    // The table is redrawn after every play, so remember whether the log was open.
+    const logBox = app.querySelector('details.log');
+    if (logBox) logBox.addEventListener('toggle', (e) => storageSet('treasure.logOpen', e.target.open ? '1' : ''));
     app.querySelectorAll('[data-open-screen]').forEach((el) => el.addEventListener('click', () => openScreen(+el.dataset.openScreen)));
     const toggle = document.getElementById('teach-toggle');
     if (toggle) toggle.addEventListener('click', () => {
