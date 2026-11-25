@@ -104,6 +104,13 @@
     return counts;
   }
 
+  // A Goblin Scout can't name a card the player is holding when it's the last
+  // one of its kind, because then nobody else can have it.
+  function guessBlocked(state, player, type) {
+    if (!state.hands[player].some((c) => c && c.type === type)) return false;
+    return unseenCounts(state, player)[type] <= 0;
+  }
+
   // ---------- Game flow ----------
 
   function createGame({ players, teaching = false, random = Math.random, first }) {
@@ -425,7 +432,7 @@
 
   const TH = {
     CARDS, TYPES, COINS_TO_WIN, buildDeck, shuffle, value, cardLabel,
-    alivePlayers, playTotal, validTargets, playableCards, unseenCounts,
+    alivePlayers, playTotal, validTargets, playableCards, unseenCounts, guessBlocked,
     createGame, playCard, keepCards, nextRound, viewFor, applyAction,
   };
 

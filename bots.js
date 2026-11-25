@@ -21,7 +21,7 @@
   function likelyGuess(state, player) {
     const counts = TH.unseenCounts(state, player);
     const options = TH.TYPES.filter((t) => t !== 'goblin' && counts[t] > 0);
-    if (!options.length) return 'cleric';
+    if (!options.length) return TH.TYPES.find((t) => t !== 'goblin' && !TH.guessBlocked(state, player, t));
     const most = Math.max(...options.map((t) => counts[t]));
     return pickRandom(options.filter((t) => counts[t] === most));
   }

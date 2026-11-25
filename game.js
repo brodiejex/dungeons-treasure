@@ -1221,12 +1221,16 @@
           </div>`;
       }
     } else {
-      // Goblin Scout: name a card.
+      // Goblin Scout: name a card. You can't name your own card when it's the
+      // last of its kind. (Not marked for a 📺 Remote player: that would show
+      // whoever is clicking which card they hold.)
+      const blocked = (t) => !relay && TH.guessBlocked(game, c.player, t);
       body = `
         <p>${ask(`which card do you think ${nameOf(c.target)} is holding?`)}</p>
         <div class="choices guesses">
           ${TH.TYPES.filter((t) => t !== 'goblin').map((t) => `
-            <button class="choice" data-guess="${t}"><b>${TH.CARDS[t].value}</b> ${TH.CARDS[t].icon} ${esc(TH.CARDS[t].name)}</button>`).join('')}
+            <button class="choice" data-guess="${t}" ${blocked(t) ? 'disabled' : ''}><b>${TH.CARDS[t].value}</b> ${TH.CARDS[t].icon} ${esc(TH.CARDS[t].name)}
+              ${blocked(t) ? '<span class="small">you hold the last one</span>' : ''}</button>`).join('')}
         </div>`;
     }
 

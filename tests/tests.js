@@ -90,6 +90,17 @@
     eq(g.out, [false, false, false]);
   });
 
+  test('Goblin Scout: your own card is blocked only when it is the last one', () => {
+    const g = rig([[c('goblin'), c('dragon')], [c('rogue')], [c('cleric')]]);
+    eq(TH.guessBlocked(g, 0, 'dragon'), true, 'Only Dragon, in my hand:');
+    const w = rig([[c('goblin'), c('wizard')], [c('rogue')], [c('cleric')]]);
+    eq(TH.guessBlocked(w, 0, 'wizard'), false, 'Another Wizard is still out there:');
+    w.plays[1].push({ card: c('wizard'), how: 'played' });
+    eq(TH.guessBlocked(w, 0, 'wizard'), true, 'The other Wizard was played:');
+    eq(TH.guessBlocked(w, 0, 'dragon'), false, 'A card I am not holding:');
+    eq(Bots.choosePlay(g, 0).guess === 'dragon', false, 'Computer never names it:');
+  });
+
   test('Goblin Scout cannot name the Goblin Scout', () => {
     const goblin = c('goblin');
     const g = rig([[goblin, c('rogue')], [c('goblin')]]);
